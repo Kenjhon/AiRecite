@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Recitation</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:ital,opsz,wght@0,14..32,100..900;1,14..32,100..900&family=Nunito+Sans:ital,opsz,wght@0,6..12,200..1000;1,6..12,200..1000&family=Nunito:ital,wght@0,200..1000;1,200..1000&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/static/style/V3.css">
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.css">
+    <link rel="stylesheet" href="/static/style/slider.css">
+</head>
+<body>
+
+    <div class="all-container">
+        <div class="carousel">
+            <span class="carousel-header">
+                <div class="carousel-title">
+                    <span class="material-symbols-outlined">switch_account</span>
+                    <span>Names Carousel</span>
+                </div>
+                <span class="carousel-desc">Click the spin button to randomly choose name. The carousel must have 4 names to work properly.</span>
+            </span>
+            <div class="swiper">
+                <div class="swiper-wrapper">
+                    <div class="swiper-slide">
+                        <div class="card empty">
+                            <span class="first">Empty Name</span>                       
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="list-tools">
+                <div class="pair">
+                    <input type="checkbox" id = "autoselect" >
+                    <label for="autoselect">Auto Select</label>
+                </div>
+                <div class="pair">
+                    <input type="checkbox" id = "removename" >
+                    <label for="removename">Remove Name Upon Selection</label>
+                </div>
+                
+                
+                <button class="stop-btn">Spin</button>
+            </div>
+        </div>
+        <div class="question-container">
+            <div class="list-header">
+                <span class="list-title">
+                    <span class="material-symbols-outlined">signature</span>
+                    <span>Name List</span>
+                </span>
+                <span class="list-description">Enter the names here. Every line is considered as single entry.</span>
+            </div>
+            <div class="names-container">
+                <textarea id="names-txt" placeholder="Insert names here... (eg. Alberto M. Gulapa)"></textarea>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal -->
+    <div class="modal" id="resultModal">
+        <div class="modal-content">
+            <h2>Congratulations, <span id="finalSlide">??</span>!</h2>
+            
+            <div class = "pairs">
+                <label for="answer" id = "question">Question</label>
+                <input type="text" id = "answer" placeholder="Enter your answer here...">
+            </div>
+            <span id = "feedback"></span>
+            <div style="display: flex; flex-direction: row;justify-content: space-between;width: 100%;">
+                <button class="close-btn">Close</button>
+                <button class="submit-btn">Submit</button>
+            </div>
+        </div>
+    </div>
+
+    <div id = "particles-js">
+
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/particles.js/2.0.0/particles.min.js"></script>
+    <script>
+        const wrapper = document.getElementsByClassName("swiper-wrapper")[0];
+        const autoselect = document.getElementById("autoselect");
+        const removename = document.getElementById("removename");
+
+
+        var savedNames = [];
+        autoselect.addEventListener("input", ()=>{
+            console.log(autoselect.checked);
+        })
+        particlesJS("particles-js", {
+            "particles": {
+                "number": { "value": 80 },
+                "size": { "value": 3 },
+                "move": { "speed": 2 }
+            }
+        });
+        let currentSpeed = 1000; // Initial smooth speed
+        let slowingDown = false;
+        var stopBTN = document.getElementsByClassName("stop-btn")[0];
+        const swiper = new Swiper('.swiper', {
+            loop: true,
+            centeredSlides: true,
+            slidesPerView: 3,
+            spaceBetween: 10,
+            autoplay: {
+                delay: 0,
+                disableOnInteraction: false,
+            },
+            speed: currentSpeed,
+            allowTouchMove: false, // Prevent manual swiping
+            
+        });
+
+        function speedUp(){
+            stopBTN.innerHTML = "Stop";
+            if(wrapper.children.length <= 3) {
+                alert("Not enough names.");
+                return;   
+            }
+            swiper.params.speed = 60;
+            currentSpeed = 60;
+            swiper.update();
+            speeding = true;
+
+            if(autoselect.checked) {
+                var a = setTimeout(easeDownSpeed, 5000);
+            }
+        }
+
+        function easeDownSpeed() {
+            if (slowingDown) return;
+
+            slowingDown = true;
+
+            let interval = setInterval(() => {
+                if (currentSpeed >= 4000) {
+                    clearInterval(interval);
+                    swiper.autoplay.stop();
+                    showResultModal();
+                    stopBTN.innerHTML = "Spin";
+                    return;
+                }
+                currentSpeed += 100;
+                swiper.params.speed = currentSpeed;
+                swiper.update();
+            }, 500);
+        }
+        var speeding = false;
+        var slideIndexs = -1;
+
+
+        function showResultModal() {
+            let activeSlide = document.querySelector('.swiper-slide-active .first');
+            
+            document.getElementById('finalSlide').textContent = activeSlide.textContent;
+            let theSlide = document.getElementsByClassName("swiper-slide-active")[0];
+
+            
+            let slideIndex = -1;
+            swiper.slides.forEach((slide, index) => {
+            if (slide.classList.contains("swiper-slide-active")) {
+                    slideIndexs = slide.getAttribute('data-swiper-slide-index');
+                }
+            });
+            console.log(slideIndex);
+            document.getElementById('resultModal').classList.add('show');
+            chooseQuestion();
+        }
+
+        document.querySelector(".stop-btn").addEventListener("click", ()=>{
+            if(speeding) {
+                easeDownSpeed();
+            }
+            else {
+                speedUp();
+            }
+        });
+        document.querySelector(".close-btn").addEventListener("click", () => {
+            speeding = false;
+            slowingDown = false;
+            currentSpeed = 1000;
+            
+            swiper.params.speed = currentSpeed;
+            swiper.autoplay.start();
+            document.getElementById('resultModal').classList.remove('show');
+
+            if(removename.checked){
+                
+                if (slideIndexs !== -1) {
+                    swiper.removeSlide(slideIndexs);
+                    var test = savedNames.splice(slideIndexs, 1);
+                    console.log(savedNames);
+                    populateTextArea(savedNames);
+                    swiper.loopDestroy();
+                    swiper.loopCreate();
+                    swiper.update();
+                }
+            }
+        });
+
+        var txtarea = document.getElementById("names-txt");
+
+        txtarea.addEventListener("input", ()=>{
+            var allNames = String(txtarea.value).split("\n");
+            wrapper.innerHTML = "";
+
+            populateCarousel(allNames);
+
+            
+        });
+
+        function populateCarousel(names){
+            for(const i of names){
+                if(i == "") continue;
+                savedNames = names;
+                swiper.appendSlide(`<div class="swiper-slide">
+                        <div class="card">
+                            <span class="first">${i}</span>
+                            <span class="second">Student</span>                            
+                        </div>
+                    </div>`);
+                swiper.autoplay.start();                
+            }
+        }
+
+        function populateTextArea(names){
+            var value = "";
+            for(const i of names){
+                value += `${i}\n`;
+            }
+            txtarea.value = value;
+        }
+
+        var  questionContainer = document.getElementById("question");
+        var  answerContainer = document.getElementById("answer");
+        var  feedbackContainer = document.getElementById("feedback");
+        var response = {{ data | tojson }};
+
+        function getRandomItem(arr) {
+            const randomIndex = Math.floor(Math.random() * arr.length);
+            return arr[randomIndex];
+        }
+        
+        var chosenitem = "";
+        function chooseQuestion(){
+            document.getElementsByClassName("submit-btn")[0].style.display = "block";
+            chosenitem = getRandomItem(response["questions"]);
+            questionContainer.innerHTML = chosenitem['question'];
+        }
+
+        async function submitAnswer(question, correct, given){
+            var res = await fetch(`/evaluate?question=${question}&correct_answer=${correct}&given_answer=${given}`);
+            var feed = await res.json();
+
+            feedbackContainer.innerHTML = feed["response"];
+            document.getElementsByClassName("submit-btn")[0].style.display = "none";
+            document.getElementsByClassName("submit-btn")[0].innerHTML = "Submit";
+        }
+
+        document.getElementsByClassName("submit-btn")[0].addEventListener("click", ()=>{
+            if(answerContainer.value == null) return;
+            document.getElementsByClassName("submit-btn")[0].innerHTML = "<span class = 'material-symbols-outlined loading'>refresh</span>"
+            submitAnswer(chosenitem["question"], chosenitem["answer"], answerContainer.value);
+        });
+    </script>
+
+</body>
+</html>
